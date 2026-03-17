@@ -46,9 +46,6 @@ main{flex:1;max-width:1200px;margin:20px auto;padding:0 20px;}
   backdrop-filter:blur(5px);
   transition:0.3s;
 }
-.form-group input:hover, .form-group select:hover, .form-group textarea:hover{
-  border-color:#f6a623;
-}
 textarea{resize:vertical;min-height:60px;}
 button#generateBtn{
   padding:14px 30px;
@@ -81,7 +78,7 @@ button#generateBtn:hover{
   position:relative;
   backdrop-filter:blur(6px);
   transition:0.3s;
-  aspect-ratio:4/3; /* 宽高比例统一 */
+  aspect-ratio:4/3;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
@@ -124,7 +121,7 @@ button#generateBtn:hover{
 
 <header>
   <h1>合作伙伴季节美陈 AI 提示词生成器 - 古月AI智能体</h1>
-  <p>高端设计工具，快速生成 20 组高质感季节美陈中文提示词</p>
+  <p>高端设计工具，快速生成 20 组完全不重复季节美陈中文提示词</p>
 </header>
 
 <main>
@@ -135,7 +132,7 @@ button#generateBtn:hover{
 
   <div class="form-group">
     <label for="description">美陈具体描述：</label>
-    <textarea id="description" placeholder="如：打造商场踏青打卡景观，结合樱花、嫩芽、风筝元素"></textarea>
+    <textarea id="description" placeholder="如：打造踏青打卡景观，结合樱花、嫩芽、风筝元素"></textarea>
   </div>
 
   <div class="form-group">
@@ -145,16 +142,6 @@ button#generateBtn:hover{
       <option value="summer">夏季美陈</option>
       <option value="autumn">秋季美陈</option>
       <option value="winter">冬季美陈</option>
-    </select>
-  </div>
-
-  <div class="form-group">
-    <label for="scene">场景类型：</label>
-    <select id="scene">
-      <option value="商场中庭/通道">商场中庭/通道</option>
-      <option value="街区广场">街区广场</option>
-      <option value="社区花园/休闲区">社区花园/休闲区</option>
-      <option value="文旅小镇/打卡点">文旅小镇/打卡点</option>
     </select>
   </div>
 
@@ -195,7 +182,6 @@ function generatePrompts(){
   const theme=document.getElementById("theme").value.trim() || "季节美陈主题";
   const description=document.getElementById("description").value.trim() || "无具体描述";
   const season=document.getElementById("season").value;
-  const scene=document.getElementById("scene").value;
   const location=document.getElementById("location").value;
   const budget=document.getElementById("budget").value;
   const params=seasonParams[season];
@@ -208,7 +194,8 @@ function generatePrompts(){
     const colors=shuffleArray(params.colors).slice(0,3).join("、");
     const materials=getMaterialByBudget(budget, params.materials).join("、");
     const interaction=params.interactions[Math.floor(Math.random()*params.interactions.length)];
-    const prompt=`主题名称：${theme}\n美陈描述：${description}\n你需要设计的${params.mood}季节美陈是，适配场景为${scene}，${location}展示，核心元素包括${elements}，主色彩为${colors}，材质选用${materials}，互动方式为${interaction}，设计目标是营造沉浸式季节氛围，兼顾安全与打卡体验，户外场景需保证${params.safety.join("、")}，尺寸可按场地缩放0.8-6米，搭建周期3-7天，展示周期3-4个月，禁止跨季节元素混杂，色彩与季节调性统一。`;
+    // 完全随机生成组合
+    const prompt=`主题名称：${theme}\n美陈描述：${description}\n你需要设计的${params.mood}季节美陈是，核心元素包括${elements}，主色彩为${colors}，材质选用${materials}，互动方式为${interaction}，设计目标是营造沉浸式季节氛围，兼顾安全与打卡体验，户外场景需保证${params.safety.join("、")}，尺寸可按场地缩放0.8-6米，搭建周期3-7天，展示周期3-4个月，禁止跨季节元素混杂，色彩与季节调性统一。`;
     if(!usedPrompts.has(prompt)){
       usedPrompts.add(prompt);
       const card=document.createElement("div");
@@ -229,5 +216,6 @@ function generatePrompts(){
 
 document.getElementById("generateBtn").addEventListener("click",generatePrompts);
 </script>
+
 </body>
 </html>
