@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>季节美陈 AI 提示词生成器 - 古月AI智能体</title>
+<style>
+  body {
+    margin:0;
+    font-family:"Microsoft YaHei",sans-serif;
+    background: linear-gradient(135deg,#f8fafc,#e2e8f0);
+    color:#333;
+  }
+  header {
+    text-align:center;
+    padding:30px 15px;
+    background: linear-gradient(90deg,#f6d365,#fda085);
+    color:#fff;
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin:0;
+    font-size:28px;
+    font-weight:600;
+    letter-spacing:1px;
+  }
+  header p {
+    margin-top:5px;
+    font-size:14px;
+    opacity:0.85;
+  }
+  main {
+    max-width:1200px;
+    margin:20px auto;
+    padding:0 20px;
+  }
+  .form-group {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:15px;
+  }
+  .form-group label {
+    width:140px;
+    font-weight:bold;
+    color:#555;
+  }
+  .form-group select {
+    flex:1;
+    padding:8px 12px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    font-size:14px;
+    transition:0.2s;
+  }
+  .form-group select:hover { border-color:#f6a623; }
+  button#generateBtn {
+    padding:12px 25px;
+    background: linear-gradient(90deg,#f6d365,#fda085);
+    border:none;
+    color:#fff;
+    font-size:16px;
+    font-weight:600;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 4px 6px rgba(0,0,0,0.1);
+  }
+  button#generateBtn:hover {
+    transform:translateY(-2px);
+    box-shadow:0 6px 12px rgba(0,0,0,0.15);
+  }
+  .results {
+    margin-top:25px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:18px;
+  }
+  .prompt-card {
+    background:#fff;
+    border-radius:12px;
+    padding:15px 20px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.08);
+    position:relative;
+    transition:0.3s;
+  }
+  .prompt-card:hover {
+    transform:translateY(-4px);
+    box-shadow:0 10px 25px rgba(0,0,0,0.12);
+  }
+  .prompt-card pre {
+    white-space:pre-wrap;
+    word-break:break-word;
+    margin:0;
+    font-size:14px;
+    color:#444;
+  }
+  .copy-btn {
+    position:absolute;
+    top:12px;
+    right:12px;
+    background:#3498db;
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    padding:5px 12px;
+    cursor:pointer;
+    font-size:12px;
+    transition:0.2s;
+  }
+  .copy-btn:hover { background:#2980b9; }
+  .copy-btn.copied { background:#2ecc71; }
+  @media(max-width:768px){
+    .form-group { flex-direction:column; align-items:flex-start; }
+    .form-group label { width:100%; margin-bottom:5px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>季节美陈 AI 提示词生成器 - 古月AI智能体</h1>
+  <p>合作伙伴级智能设计工具，快速生成 20 组高质感季节美陈中文提示词，适配商场、街区、社区、文旅场景</p>
+</header>
+
+<main>
+  <div class="form-group">
+    <label for="season">选择季节：</label>
+    <select id="season">
+      <option value="spring">春季美陈</option>
+      <option value="summer">夏季美陈</option>
+      <option value="autumn">秋季美陈</option>
+      <option value="winter">冬季美陈</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="scene">场景类型：</label>
+    <select id="scene">
+      <option value="商场中庭/通道">商场中庭/通道</option>
+      <option value="街区广场">街区广场</option>
+      <option value="社区花园/休闲区">社区花园/休闲区</option>
+      <option value="文旅小镇/打卡点">文旅小镇/打卡点</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="location">室内/户外：</label>
+    <select id="location">
+      <option value="室内">室内</option>
+      <option value="户外">户外</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="budget">预算等级：</label>
+    <select id="budget">
+      <option value="low">低预算</option>
+      <option value="medium">中预算</option>
+      <option value="high">高预算</option>
+    </select>
+  </div>
+
+  <button id="generateBtn">生成 20 组提示词</button>
+
+  <div class="results" id="results"></div>
+</main>
+
+<script>
+const seasonParams = {
+  spring:{elements:["樱花","桃花","嫩芽","风筝","春雨"], colors:["嫩粉","嫩绿","鹅黄","米白"], materials:["仿真花艺","藤编","轻质亚克力","木质"], mood:"清新通透", interactions:["春日插花体验","风筝DIY","繁花打卡集赞"], safety:["防潮防刮"]},
+  summer:{elements:["荷叶","荷花","椰树","清风","冰爽造型"], colors:["薄荷绿","湖蓝","奶白","浅橙"], materials:["仿真绿植","防晒藤编","灯光装置","磨砂亚克力"], mood:"清凉透气", interactions:["扇面涂鸦","绿植微景观DIY","夜间灯光乘凉打卡"], safety:["防晒防老化"]},
+  autumn:{elements:["枫叶","麦穗","银杏","柿子","秋风"], colors:["焦糖棕","暖黄","柿红","咖色"], materials:["实木","干花/麦穗","仿真枫叶","铁艺"], mood:"温暖厚重", interactions:["枫叶拓印体验","丰收麦穗手作","秋日赏叶打卡"], safety:["防潮防锈"]},
+  winter:{elements:["雪花","雪人","松枝","暖灯","麋鹿"], colors:["奶白","暖金","酒红","浅蓝"], materials:["灯光灯带","仿真雪","烤漆铁艺","亚克力"], mood:"温馨浪漫", interactions:["雪花贴纸DIY","暖冬打卡赢热饮","雪景合影打卡"], safety:["防冻防雪压"]}
+};
+
+function shuffleArray(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
+function getMaterialByBudget(budget, materials){if(budget==="low") return shuffleArray(materials).slice(0,2);if(budget==="medium") return shuffleArray(materials).slice(0,3);return shuffleArray(materials);}
+
+function generatePrompts(){
+  const season=document.getElementById("season").value;
+  const scene=document.getElementById("scene").value;
+  const location=document.getElementById("location").value;
+  const budget=document.getElementById("budget").value;
+  const params=seasonParams[season];
+  const resultsContainer=document.getElementById("results");
+  resultsContainer.innerHTML="";
+  const usedPrompts=new Set();
+  let count=0;
+  while(count<20){
+    const elements=shuffleArray(params.elements).slice(0,3).join("、");
+    const colors=shuffleArray(params.colors).slice(0,3).join("、");
+    const materials=getMaterialByBudget(budget, params.materials).join("、");
+    const interaction=params.interactions[Math.floor(Math.random()*params.interactions.length)];
+    const prompt=`你需要设计的${params.mood}季节美陈是，适配场景为${scene}，${location}展示，核心元素包括${elements}，主色彩为${colors}，材质选用${materials}，互动方式为${interaction}，设计目标是营造沉浸式季节氛围，兼顾安全与打卡体验，户外场景需保证${params.safety.join("、")}，尺寸可按场地缩放0.8-6米，搭建周期3-7天，展示周期3-4个月，禁止跨季节元素混杂，色彩与季节调性统一。`;
+    if(!usedPrompts.has(prompt)){
+      usedPrompts.add(prompt);
+      const card=document.createElement("div");
+      card.className="prompt-card";
+      const pre=document.createElement("pre");
+      pre.textContent=prompt;
+      const btn=document.createElement("button");
+      btn.className="copy-btn";
+      btn.textContent="复制";
+      btn.onclick=()=>{navigator.clipboard.writeText(prompt).then(()=>{btn.textContent="已复制";btn.classList.add("copied");setTimeout(()=>{btn.textContent="复制";btn.classList.remove("copied");},3000);});};
+      card.appendChild(pre);
+      card.appendChild(btn);
+      resultsContainer.appendChild(card);
+      count++;
+    }
+  }
+}
+
+document.getElementById("generateBtn").addEventListener("click",generatePrompts);
+</script>
+</body>
+</html>
